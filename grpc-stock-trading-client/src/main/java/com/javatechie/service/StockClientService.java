@@ -1,18 +1,20 @@
 package com.javatechie.service;
 
 import com.javatechie.grpc.*;
+import io.grpc.ManagedChannel;
 import io.grpc.stub.StreamObserver;
-import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 
 @Service
 public class StockClientService {
 
-    @GrpcClient("stockService")
-    private StockTradingServiceGrpc.StockTradingServiceBlockingStub serviceBlockingStub;
+    private final StockTradingServiceGrpc.StockTradingServiceBlockingStub serviceBlockingStub;
+    private final StockTradingServiceGrpc.StockTradingServiceStub serviceStub;
 
-    @GrpcClient("stockService")
-    private StockTradingServiceGrpc.StockTradingServiceStub serviceStub;
+    public StockClientService(ManagedChannel channel) {
+        this.serviceBlockingStub = StockTradingServiceGrpc.newBlockingStub(channel);
+        this.serviceStub = StockTradingServiceGrpc.newStub(channel);
+    }
 
     public StockResponse getStockPrice(String stockSymbol) {
         StockRequest request = StockRequest.newBuilder().setStockSymbol(stockSymbol).build();
